@@ -4,14 +4,10 @@ services:
     name: cardioriskai
     runtime: python
     plan: free
-
     buildCommand: pip install -r requirements.txt
-
-    startCommand: python -m uvicorn app:app --host 0.0.0.0 --port $PORT
-
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
     envVars:
       - key: PYTHON_VERSION
-        value: "3.11.9"
-
+        value: "3.12.0"
       - key: CORS_ORIGINS
         value: https://cardioriskai.com,https://www.cardioriskai.com
