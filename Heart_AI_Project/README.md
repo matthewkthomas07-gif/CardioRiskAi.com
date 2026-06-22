@@ -32,7 +32,7 @@ Built for school / science fair demos and portfolio hosting.
 1. Install [Node.js](https://nodejs.org) (for building the site).
 2. **Double-click `RUN_WEBSITE.bat`.**
 3. Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser.
-4. Chat with the assistant — type **start** and answer in plain language (type **skip** for hospital-only tests you do not have).
+4. Chat with the assistant — type **start** and answer the questions.
 
 See **`DEPLOY.md`** to connect the real domain **cardioriskai.com**.
 
@@ -85,19 +85,25 @@ python -m uvicorn app:app --reload --host 127.0.0.1 --port 8000
 
 ---
 
-## What the assistant asks
+## Input cheat sheet (for the form)
 
-The chat bot uses **plain language** (no medical codes). See **`medical_glossary.json`** and the website glossary for how to count each value at home.
+| Field | Meaning (simple) |
+|-------|------------------|
+| Age | How old the patient is |
+| Sex | 0 = female, 1 = male (dataset coding) |
+| ChestPain | Chest pain category 0–3 |
+| SystolicBP | Top blood pressure number |
+| Cholesterol | Cholesterol level |
+| FastingBS | High blood sugar when fasting? 0/1 |
+| RestingECG | ECG result category 0–2 |
+| MaxHR | Highest heart rate in test |
+| ExerciseAngina | Chest pain during exercise? 0/1 |
+| Oldpeak | ST depression measure |
+| Slope | ST segment slope 0–2 |
+| NumVessels | Vessels seen on scan 0–3 |
+| Thal | Blood disorder test 1–3 |
 
-| Topic | At home? | Tip |
-|-------|----------|-----|
-| Age, sex, chest pain | Yes | Answer in words (e.g. `none`, `typical`) |
-| Blood pressure | Yes | Home cuff, top number |
-| Fasting sugar, exercise chest pain | Often | Yes/no or home glucose meter |
-| Max heart rate | Often | Pulse after stairs, or 220 − age |
-| Cholesterol, ECG, stress test, imaging | Usually clinic | Type **skip** if unknown — less precise estimate |
-
-Validated accuracy target: **95%** on the primary clinical benchmark (see `model_metrics.json`).
+Use the same coding as the dataset you trained on.
 
 ---
 

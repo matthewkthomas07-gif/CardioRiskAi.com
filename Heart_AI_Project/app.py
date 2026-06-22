@@ -10,6 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from chat_bot import GREETING, handle_message, sessions
+from data_pipeline import FEATURES
 
 ROOT = Path(__file__).parent
 MODEL_PATH = ROOT / "cardio_rf_model.pkl"
@@ -95,14 +96,27 @@ def _require_model():
 
 def _run_prediction(data: dict) -> dict:
     _require_model()
-    patient_df = pd.DataFrame([data])
-    scaled_features = scaler.transform(patient_df)
-    risk_probability = model.predict_proba(scaled_features)[0][1]
-    return {
-        "status": "success",
-        "risk_percentage": round(risk_probability * 100, 2),
-        "message": "Prediction complete.",
-    }
+    try:
+        patient_df = pd.DataFrame([data])
+        # Ensure features are in the same order as during training
+        missing_features = set(FEATURES) - set(patient_df.columns)
+        if missing_features:
+            raise ValueError(f"Missing required features: {missing_features}")
+        patient_df = patient_df[FEATURES]
+        scaled_features = scaler.transform(patient_df)
+        
+        # Check if model has predict_proba method
+        if not hasattr(model, 'predict_proba'):
+            raise ValueError("Model does not support probability predictions")
+        
+        risk_probability = model.predict_proba(scaled_features)[0][1]
+        return {
+            "status": "success",
+            "risk_percentage": round(risk_probability * 100, 2),
+            "message": "Prediction complete.",
+        }
+    except Exception as e:
+        raise ValueError(f"Prediction failed: {str(e)}")
 
 
 @app.get("/api/health")
@@ -120,7 +134,23 @@ def health():
 @app.post("/api/predict")
 @app.post("/predict")
 def predict_risk(patient: PatientData):
-    return _run_prediction(patient.model_dump())
+    _require_model()
+    try:
+        # Validate ranges for medical data
+        if patient.Age < 0 or patient.Age > 150:
+            raise ValueError("Age must be between 0 and 150")
+        if patient.SystolicBP < 50 or patient.SystolicBP > 300:
+            raise ValueError("SystolicBP must be between 50 and 300")
+        if patient.Cholesterol < 0 or patient.Cholesterol > 600:
+            raise ValueError("Cholesterol must be between 0 and 600")
+        if patient.MaxHR < 40 or patient.MaxHR > 220:
+            raise ValueError("MaxHR must be between 40 and 220")
+        
+        return _run_prediction(patient.model_dump())
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Prediction error: {str(e)}")
 
 
 @app.post("/api/chat", response_model=ChatResponse)
@@ -158,19 +188,25 @@ def chat(req: ChatRequest):
 
 @app.get("/api/metrics")
 def get_metrics():
-    if METRICS_PATH.is_file():
-        return json.loads(METRICS_PATH.read_text(encoding="utf-8"))
-    return {
-        "accuracy_percent": None,
-        "note": "Run python train_model.py to generate metrics.",
-    }
+    try:
+        if METRICS_PATH.is_file():
+            return json.loads(METRICS_PATH.read_text(encoding="utf-8"))
+        return {
+            "accuracy_percent": None,
+            "note": "Run python train_model.py to generate metrics.",
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to load metrics: {str(e)}")
 
 
 @app.get("/api/glossary")
 def get_glossary():
-    if GLOSSARY_PATH.is_file():
-        return json.loads(GLOSSARY_PATH.read_text(encoding="utf-8"))
-    return []
+    try:
+        if GLOSSARY_PATH.is_file():
+            return json.loads(GLOSSARY_PATH.read_text(encoding="utf-8"))
+        return []
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to load glossary: {str(e)}")
 
 
 @app.get("/api/chat/welcome", response_model=ChatResponse)

@@ -1,11 +1,6 @@
 import { useEffect, useState } from "react";
 
-type Term = {
-  term: string;
-  plain: string;
-  how_to_count?: string;
-  at_home?: boolean;
-};
+type Term = { term: string; plain: string };
 
 export default function Glossary() {
   const [items, setItems] = useState<Term[]>([]);
@@ -22,8 +17,7 @@ export default function Glossary() {
     (item) =>
       !query.trim() ||
       item.term.toLowerCase().includes(query.toLowerCase()) ||
-      item.plain.toLowerCase().includes(query.toLowerCase()) ||
-      (item.how_to_count?.toLowerCase().includes(query.toLowerCase()) ?? false)
+      item.plain.toLowerCase().includes(query.toLowerCase())
   );
 
   return (
@@ -31,16 +25,14 @@ export default function Glossary() {
       <div className="glossary-head">
         <p className="eyebrow">Plain language</p>
         <h2>Medical terms explained</h2>
-        <p className="lead">
-          Each term includes what it means and how to measure it at home when possible.
-        </p>
+        <p className="lead">Not sure what a word means? Search or browse below.</p>
       </div>
       <div className="glossary-search-wrap">
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search terms (e.g. blood pressure, cholesterol)…"
+          placeholder="Search terms (e.g. angina, cholesterol)…"
           aria-label="Search medical glossary"
         />
       </div>
@@ -48,19 +40,7 @@ export default function Glossary() {
         {filtered.map((item) => (
           <article key={item.term} className="glossary-card">
             <h3>{item.term}</h3>
-            {item.at_home === false && (
-              <span className="glossary-badge">Usually needs a clinic test</span>
-            )}
-            {item.at_home === true && (
-              <span className="glossary-badge glossary-badge-home">Often at home</span>
-            )}
             <p>{item.plain}</p>
-            {item.how_to_count && (
-              <div className="glossary-how">
-                <strong>How to count or find it</strong>
-                <p>{item.how_to_count}</p>
-              </div>
-            )}
           </article>
         ))}
         {!filtered.length && (

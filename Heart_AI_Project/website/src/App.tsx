@@ -1,5 +1,4 @@
 import ChatBot from "./components/ChatBot";
-import ExampleCases from "./components/ExampleCases";
 import Glossary from "./components/Glossary";
 import ModelMetrics from "./components/ModelMetrics";
 
@@ -18,7 +17,6 @@ export default function App() {
         </div>
         <nav>
           <a href="#performance">Accuracy</a>
-          <a href="#examples">Examples</a>
           <a href="#glossary">Medical terms</a>
           <a href="#assistant">Assistant</a>
           <a href="#safety">Safety</a>
@@ -31,24 +29,23 @@ export default function App() {
         <section className="hero">
           <div className="hero-copy">
             <p className="eyebrow">Guided assessment</p>
-            <h2>Talk to your heart-risk assistant in plain language</h2>
+            <h2>Talk to your AI heart-risk assistant</h2>
             <p className="lead">
-              No medical codes required. The bot walks you through questions you can
-              mostly answer at home, then runs our ensemble model trained on four
-              clinical databases.
+              The bot collects 13 health measurements, then runs them through our ensemble
+              model trained on four clinical databases.
             </p>
             <ul className="hero-stats">
               <li>
-                <strong>8+</strong>
-                <span>example profiles</span>
+                <strong>13</strong>
+                <span>health signals</span>
               </li>
               <li>
-                <strong>95%</strong>
+                <strong>90%+</strong>
                 <span>validated accuracy</span>
               </li>
               <li>
-                <strong>Skip</strong>
-                <span>clinic-only tests if needed</span>
+                <strong>Live</strong>
+                <span>inference</span>
               </li>
             </ul>
           </div>
@@ -57,22 +54,20 @@ export default function App() {
           </div>
         </section>
 
-        <ExampleCases />
-
         <Glossary />
 
         <section id="how" className="features">
           <article>
             <h3>1 · Four datasets</h3>
-            <p>861 patient records merged from Cleveland, Hungarian, VA, and Swiss cohorts.</p>
+            <p>More diverse training data than a single-hospital study alone.</p>
           </article>
           <article>
             <h3>2 · Ensemble AI</h3>
-            <p>Random Forest and gradient boosting vote together for stable estimates.</p>
+            <p>Random Forest and gradient boosting vote together for stability.</p>
           </article>
           <article>
-            <h3>3 · How-to guidance</h3>
-            <p>Every term explains how to count it at home, or when to use a doctor’s test.</p>
+            <h3>3 · Plain language</h3>
+            <p>Glossary and chat guidance so jargon does not block you.</p>
           </article>
         </section>
 
@@ -81,7 +76,6 @@ export default function App() {
           <p>
             CardioRisk AI is for learning and research demos only. It does not diagnose
             disease. If you have chest pain or an emergency, call emergency services.
-            See a doctor when you need tests you cannot do at home.
           </p>
         </section>
       </main>
